@@ -1,19 +1,421 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>AI on Svtter's Blog</title><link>https://svtter.cn/en/categories/ai/</link><description>Recent content in AI on Svtter's Blog</description><generator>Hugo</generator><language>en</language><lastBuildDate>Wed, 08 Jul 2026 11:00:00 +0800</lastBuildDate><atom:link href="https://svtter.cn/en/categories/ai/index.xml" rel="self" type="application/rss+xml"/><item><title>oh-my-pi implements which of Claude's Loop Engineering loops? 2 of 4</title><link>https://svtter.cn/en/p/oh-my-pi-implements-which-of-claudes-loop-engineering-loops-2-of-4/</link><pubDate>Wed, 08 Jul 2026 11:00:00 +0800</pubDate><guid>https://svtter.cn/en/p/oh-my-pi-implements-which-of-claudes-loop-engineering-loops-2-of-4/</guid><description>&lt;p&gt;Someone on X shared Claude&amp;rsquo;s official &lt;em&gt;Loop Engineering&lt;/em&gt; intro post, summarizing that the article splits loops into four types. A natural follow-up question: &lt;strong&gt;oh-my-pi (omp), the open-source Claude Code competitor — which of those does it actually implement?&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;This post is not about the concept itself (the tweet and the official article already cover that). It does exactly one thing: &lt;strong&gt;take the locally installed omp 16.3.11 and verify each type, with evidence.&lt;/strong&gt;&lt;/p&gt;</description></item><item><title>RoboOmp: An AI Bot That Creates Its Own Pull Requests</title><link>https://svtter.cn/en/p/roboomp-an-ai-bot-that-creates-its-own-pull-requests/</link><pubDate>Sat, 23 May 2026 18:00:00 +0800</pubDate><guid>https://svtter.cn/en/p/roboomp-an-ai-bot-that-creates-its-own-pull-requests/</guid><description>&lt;p&gt;Yesterday at the Oh My Pi (OMP) repository, I experienced something shocking: an AI bot didn&amp;rsquo;t just reply to my issue—it understood the problem, &lt;strong&gt;dug through the source code on its own, and opened a precise PR to fix the bug&lt;/strong&gt;. The entire process took less than 5 minutes.&lt;/p&gt;</description></item><item><title>I'm Writing Articles Myself Again, and Some Thoughts on GPT-5.4</title><link>https://svtter.cn/en/p/im-writing-articles-myself-again-and-some-thoughts-on-gpt-5.4/</link><pubDate>Mon, 06 Apr 2026 22:05:42 +0800</pubDate><guid>https://svtter.cn/en/p/im-writing-articles-myself-again-and-some-thoughts-on-gpt-5.4/</guid><description>&lt;p&gt;I&amp;rsquo;ve gone back to writing articles &amp;ldquo;myself&amp;rdquo; again. The reason I say &amp;ldquo;myself&amp;rdquo; is:&lt;/p&gt;
+&lt;p&gt;This post is not about the concept itself (the tweet and the official article already cover that). It does exactly one thing: &lt;strong&gt;take the locally installed omp 16.3.11 and verify each type, with evidence.&lt;/strong&gt;&lt;/p&gt;
+&lt;h2 id="aligning-on-the-four-types-first"&gt;Aligning on the four types first&lt;/h2&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;#&lt;/th&gt;
+					&lt;th&gt;Type&lt;/th&gt;
+					&lt;th&gt;In one line&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;1&lt;/td&gt;
+					&lt;td&gt;&lt;strong&gt;Single-turn Loop&lt;/strong&gt;&lt;/td&gt;
+					&lt;td&gt;The basic working method: gather context → act → check → repeat, until the task is done or a human is needed&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;2&lt;/td&gt;
+					&lt;td&gt;&lt;strong&gt;Goal-oriented Loop&lt;/strong&gt;&lt;/td&gt;
+					&lt;td&gt;Given a large goal, the system iterates until it is reached (autonomous / headless mode)&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;3&lt;/td&gt;
+					&lt;td&gt;&lt;strong&gt;Time-based Loop&lt;/strong&gt;&lt;/td&gt;
+					&lt;td&gt;Tasks triggered on a schedule — Claude Code&amp;rsquo;s &lt;code&gt;/loop&lt;/code&gt; (cron-like)&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;4&lt;/td&gt;
+					&lt;td&gt;&lt;strong&gt;Active Loop&lt;/strong&gt;&lt;/td&gt;
+					&lt;td&gt;Event-driven, e.g. a new Issue/PR automatically has the AI review/record it&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2 id="the-answer-up-front-2-of-4"&gt;The answer up front: 2 of 4&lt;/h2&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;#&lt;/th&gt;
+					&lt;th&gt;Type&lt;/th&gt;
+					&lt;th&gt;In omp?&lt;/th&gt;
+					&lt;th&gt;Key evidence&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;1&lt;/td&gt;
+					&lt;td&gt;Single-turn Loop&lt;/td&gt;
+					&lt;td&gt;✅&lt;/td&gt;
+					&lt;td&gt;This is the baseline of any coding agent; omp&amp;rsquo;s core agent loop is exactly this&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;2&lt;/td&gt;
+					&lt;td&gt;Goal-oriented Loop&lt;/td&gt;
+					&lt;td&gt;✅&lt;/td&gt;
+					&lt;td&gt;Built-in &lt;code&gt;/goal&lt;/code&gt; command + goal mode; a full &lt;code&gt;goals/&lt;/code&gt; submodule ships in the package&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;3&lt;/td&gt;
+					&lt;td&gt;Time-based Loop&lt;/td&gt;
+					&lt;td&gt;❌&lt;/td&gt;
+					&lt;td&gt;No native scheduler; it&amp;rsquo;s an open feature request&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;4&lt;/td&gt;
+					&lt;td&gt;Active Loop&lt;/td&gt;
+					&lt;td&gt;❌&lt;/td&gt;
+					&lt;td&gt;It&amp;rsquo;s a terminal agent; no webhook / event-driven auto-trigger capability&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;Evidence for each, below.&lt;/p&gt;
+&lt;h2 id="type-1-single-turn-loop--implemented"&gt;Type 1: Single-turn Loop — implemented&lt;/h2&gt;
+&lt;p&gt;Nothing to argue about here. Single-turn loop is the baseline working method of every agentic coding agent: each input triggers a round of &amp;ldquo;gather context → call tools → inspect results → decide next step&amp;rdquo;, looping until the task is done or a human is needed.&lt;/p&gt;
+&lt;p&gt;omp&amp;rsquo;s own README describes its agent loop (retry loops, auto-compaction of long tool chains, etc.). This is the foundation — without it, the other three types don&amp;rsquo;t exist.&lt;/p&gt;
+&lt;h2 id="type-2-goal-oriented-loop--implemented-the-strongest-evidence"&gt;Type 2: Goal-oriented Loop — implemented (the strongest evidence)&lt;/h2&gt;
+&lt;p&gt;This is a &lt;strong&gt;first-class feature&lt;/strong&gt; omp explicitly has: a built-in &lt;strong&gt;&lt;code&gt;/goal&lt;/code&gt; command and goal mode&lt;/strong&gt;.&lt;/p&gt;
+&lt;p&gt;From the locally installed &lt;code&gt;pi-coding-agent@16.3.11&lt;/code&gt; package, the corresponding modules are right there:&lt;/p&gt;
+&lt;div class="codeblock"&gt;
+ &lt;div class="bar"&gt;&lt;span class="dots"&gt;● ● ●&lt;/span&gt;&lt;span&gt;text&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;span class="lnt"&gt;4
+&lt;/span&gt;&lt;span class="lnt"&gt;5
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;dist/types/goals/runtime.d.ts
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;dist/types/goals/state.d.ts
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;dist/types/goals/tools/goal-tool.d.ts
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;dist/types/modes/types.d.ts # contains goalMode
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;dist/types/modes/interactive-mode.d.ts&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;So goal mode is not a third-party plugin — it ships &lt;strong&gt;with&lt;/strong&gt; omp: a dedicated runtime, persistent state, a &lt;code&gt;goal&lt;/code&gt; tool, treated as its own run mode inside interactive mode. The corresponding official PR is literally &lt;code&gt;feat: built-in /goal command for persistent autonomous goals&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;The essence of this type is &amp;ldquo;iterate multiple times until a goal is met&amp;rdquo;, and omp&amp;rsquo;s &lt;code&gt;/goal&lt;/code&gt; fits exactly: after you set a goal, it keeps driving the agent loop toward it until done (with goal-mode-specific auto-compaction along the way, so long loops don&amp;rsquo;t blow the context window).&lt;/p&gt;
+&lt;h2 id="type-3-time-based-loop--not-implemented-open-feature-request"&gt;Type 3: Time-based Loop — NOT implemented (open feature request)&lt;/h2&gt;
+&lt;p&gt;This type corresponds to Claude Code&amp;rsquo;s &lt;code&gt;/loop&lt;/code&gt;: &lt;strong&gt;triggering tasks on a schedule&lt;/strong&gt;, e.g. &amp;ldquo;run this prompt every 10 minutes&amp;rdquo;.&lt;/p&gt;
+&lt;p&gt;omp &lt;strong&gt;has no native scheduler&lt;/strong&gt;. This isn&amp;rsquo;t a guess — it&amp;rsquo;s an explicit feature request the community is pushing:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;code&gt;[FR] First-class recurring/scheduled task (&amp;quot;run X every N minutes&amp;quot;) — cron-like, prior art Copilot CLI&lt;/code&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;The request itself admits:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;em&gt;&amp;ldquo;There is no native scheduler. The only way to get periodic, hands-free reporting today is a self-re-arming background-job chain: each cycle is sleep…&amp;rdquo;&lt;/em&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;In other words, today the only way to get scheduled looping is a workaround: a self-re-arming sleep loop you run in the background. No first-class support.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Note: there&amp;rsquo;s an omp issue mentioning &lt;code&gt;/loop&lt;/code&gt; (about modifying its prompt mid-loop) — that refers to the &lt;strong&gt;goal-mode continuation loop&lt;/strong&gt;, not a scheduled timer. Don&amp;rsquo;t conflate them.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id="type-4-active-loop--not-implemented"&gt;Type 4: Active Loop — NOT implemented&lt;/h2&gt;
+&lt;p&gt;This type is &lt;strong&gt;event-driven&lt;/strong&gt;: you set up an event (new Issue, new PR, webhook callback…), and when it fires it auto-triggers an agent loop, with no human in the loop.&lt;/p&gt;
+&lt;p&gt;omp is a &lt;strong&gt;terminal coding agent&lt;/strong&gt; — by positioning it is not an event-driven automation server. No webhook receiver, no GitHub App auto-listening.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;The closest feature is &lt;code&gt;robomp&lt;/code&gt; (code review), but it&amp;rsquo;s a subagent &lt;strong&gt;invoked on demand inside a session&lt;/strong&gt;, not &amp;ldquo;new PR automatically triggers it&amp;rdquo;.&lt;/li&gt;
+&lt;li&gt;The Pi ecosystem (upstream Pi, not omp) has a GitHub Action on the Marketplace for PR review, but that&amp;rsquo;s an Action wrapper, not an omp-built Active Loop.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;I went through every issue-tracker hit for &lt;code&gt;webhook&lt;/code&gt; / &lt;code&gt;event-driven&lt;/code&gt; / &lt;code&gt;auto-trigger&lt;/code&gt; — all false positives (autocomplete triggers, token hyperlinks, CPU overhead, etc.). None describe an event-driven auto loop.&lt;/p&gt;
+&lt;h2 id="one-open-item-worth-watching"&gt;One open item worth watching&lt;/h2&gt;
+&lt;p&gt;There&amp;rsquo;s a broader issue in the repo: &lt;code&gt;Add loop engineering runtime&lt;/code&gt;. From the name, omp seems to want to build types 3 and 4 into a fuller Loop Engineering subsystem. But it hasn&amp;rsquo;t landed yet — &lt;strong&gt;what&amp;rsquo;s shipped today is Type 1 + Type 2&lt;/strong&gt;.&lt;/p&gt;
+&lt;h2 id="in-one-sentence"&gt;In one sentence&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;Of Claude Loop Engineering&amp;rsquo;s four loop types, oh-my-pi implements two&lt;/strong&gt;: the baseline single-turn loop (Type 1) and the goal-oriented &lt;code&gt;/goal&lt;/code&gt; mode (Type 2). The time-based loop (Type 3) and the event-driven active loop (Type 4) are not there yet — the former tracks to open feature request #2763, the latter still lives under the broader #3534.&lt;/p&gt;
+&lt;p&gt;Put differently: omp polishes the &amp;ldquo;&lt;strong&gt;a human sits at the terminal, hands it a goal, and it runs to completion&lt;/strong&gt;&amp;rdquo; path very well, but the &amp;ldquo;&lt;strong&gt;no one watching, auto-running on time or on events&lt;/strong&gt;&amp;rdquo; paths aren&amp;rsquo;t filled in yet.&lt;/p&gt;</description></item><item><title>RoboOmp: An AI Bot That Creates Its Own Pull Requests</title><link>https://svtter.cn/en/p/roboomp-an-ai-bot-that-creates-its-own-pull-requests/</link><pubDate>Sat, 23 May 2026 18:00:00 +0800</pubDate><guid>https://svtter.cn/en/p/roboomp-an-ai-bot-that-creates-its-own-pull-requests/</guid><description>&lt;p&gt;Yesterday at the Oh My Pi (OMP) repository, I experienced something shocking: an AI bot didn&amp;rsquo;t just reply to my issue—it understood the problem, &lt;strong&gt;dug through the source code on its own, and opened a precise PR to fix the bug&lt;/strong&gt;. The entire process took less than 5 minutes.&lt;/p&gt;
+&lt;h2 id="the-origin"&gt;The Origin&lt;/h2&gt;
+&lt;p&gt;When using OMP (a terminal AI coding agent), I discovered a UX issue: &lt;code&gt;Ctrl+T&lt;/code&gt; can hide thinking blocks, but hiding them simultaneously turns off extended thinking entirely—not just hiding the display, but the model stops thinking altogether. Users assume they&amp;rsquo;re just &amp;ldquo;turning off the display,&amp;rdquo; but the actual effect is &amp;ldquo;turning off the brain.&amp;rdquo;&lt;/p&gt;
+&lt;p&gt;So I went to the &lt;a href="https://github.com/can1357/oh-my-pi"&gt;OMP GitHub repository&lt;/a&gt; and opened a feature request: &lt;a href="https://github.com/can1357/oh-my-pi/issues/1313"&gt;#1313&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id="roboomps-first-response"&gt;RoboOmp&amp;rsquo;s First Response&lt;/h2&gt;
+&lt;p&gt;Seconds after I submitted the issue, a bot called &lt;a href="https://github.com/roboomp"&gt;roboomp&lt;/a&gt; automatically replied. Not with template nonsense like &amp;ldquo;thanks for your feedback, forwarded to the product team.&amp;rdquo; It directly told me:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Most of this feature already exists—the &lt;code&gt;hideThinkingBlock&lt;/code&gt; setting, &lt;code&gt;Ctrl+T&lt;/code&gt; shortcut, and rendering path&lt;/li&gt;
+&lt;li&gt;The only missing piece is a CLI startup parameter&lt;/li&gt;
+&lt;li&gt;There&amp;rsquo;s a design decision that requires maintainer input: the coupling between &lt;code&gt;hideThinkingBlock&lt;/code&gt; and &lt;code&gt;hideThinkingSummary&lt;/code&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;And it provided &lt;strong&gt;exact filenames and line numbers&lt;/strong&gt;: &lt;code&gt;settings-schema.ts:663&lt;/code&gt;, &lt;code&gt;input-controller.ts:755&lt;/code&gt;, &lt;code&gt;stream.ts:583,697&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;This wasn&amp;rsquo;t cobbled together from search results—it actually read the code.&lt;/p&gt;
+&lt;h2 id="i-pointed-out-the-design-flaw"&gt;I Pointed Out the Design Flaw&lt;/h2&gt;
+&lt;p&gt;I replied with a comment explaining that this coupling is a footgun:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Users press &lt;code&gt;Ctrl+T&lt;/code&gt; intending to reduce visual noise, but unknowingly turn off extended thinking, degrading model output quality&lt;/li&gt;
+&lt;li&gt;&amp;ldquo;Don&amp;rsquo;t want to see the reasoning process&amp;rdquo; and &amp;ldquo;don&amp;rsquo;t want the model to reason&amp;rdquo; are two different things that shouldn&amp;rsquo;t be tied together&lt;/li&gt;
+&lt;li&gt;The behavior varies across providers (MiniMax can&amp;rsquo;t turn it off, Anthropic/OpenAI can), so the same shortcut has inconsistent behavior&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;I also included the commit history that introduced this coupling for easier tracing.&lt;/p&gt;
+&lt;h2 id="it-opened-a-pr-itself"&gt;It Opened a PR Itself&lt;/h2&gt;
+&lt;p&gt;Then something unbelievable happened—roboomp replied with two consecutive comments and directly opened a PR: &lt;a href="https://github.com/can1357/oh-my-pi/pull/1314"&gt;#1314&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;The PR changes: &lt;strong&gt;0 addition, 3 deletion&lt;/strong&gt;. It only deleted three lines:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;code&gt;sdk.ts:1860&lt;/code&gt; — agent initialization no longer assigns &lt;code&gt;hideThinkingBlock&lt;/code&gt; to &lt;code&gt;hideThinkingSummary&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;input-controller.ts:758&lt;/code&gt; — Ctrl+T handler no longer links them&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;selector-controller.ts:273&lt;/code&gt; — settings UI follows the same logic&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;The PR description included complete repro steps, root cause analysis, and fix approach. It even confirmed the commit archaeology I provided—&lt;code&gt;45bd444&lt;/code&gt; was indeed the commit that introduced this bug.&lt;/p&gt;
+&lt;h2 id="why-this-shocked-me"&gt;Why This Shocked Me&lt;/h2&gt;
+&lt;p&gt;&amp;ldquo;AI can write code&amp;rdquo; isn&amp;rsquo;t news. Copilot, Claude Code, Cursor can all write code. But what&amp;rsquo;s different this time:&lt;/p&gt;
+&lt;h3 id="complete-closed-loop"&gt;Complete Closed Loop&lt;/h3&gt;
+&lt;p&gt;The entire process was zero-human:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;I opened an issue → bot read the codebase, provided existing implementation status&lt;/li&gt;
+&lt;li&gt;I pointed out the design flaw → bot understood my point&lt;/li&gt;
+&lt;li&gt;It located the commit that introduced the bug itself, opened a PR that deletes just 3 lines&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;From issue to PR, no human did anything in between.&lt;/p&gt;
+&lt;h3 id="it-knows-when-to-wait"&gt;It Knows When to Wait&lt;/h3&gt;
+&lt;p&gt;In its first reply, it said &amp;ldquo;Holding on implementation until a maintainer weighs in on the coupling question&amp;rdquo;—it knew this was a design decision requiring judgment and shouldn&amp;rsquo;t act autonomously. But when I clarified the coupling problem, it determined that waiting was no longer necessary and opened a PR directly.&lt;/p&gt;
+&lt;h3 id="the-fix-was-minimal"&gt;The Fix Was Minimal&lt;/h3&gt;
+&lt;p&gt;0 addition / 3 deletion. It understood what the minimal fix was—no refactoring, no abstraction, no gold-plating. Many human developers can&amp;rsquo;t do this.&lt;/p&gt;
+&lt;h2 id="what-is-roboomp"&gt;What Is RoboOmp&lt;/h2&gt;
+&lt;p&gt;RoboOmp is an AI bot deployed by can1357, the OMP repository maintainer. It&amp;rsquo;s not a GitHub Actions workflow (I checked the CI config to confirm), but an independent server-side agent:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Listens to GitHub Webhook events (issue creation, comments, etc.)&lt;/li&gt;
+&lt;li&gt;Reads source code through GitHub API, understands code structure&lt;/li&gt;
+&lt;li&gt;Uses LLM to analyze context, autonomously decides next steps—comment, label, open PR&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;From can1357&amp;rsquo;s GitHub profile, this person comes from a hypervisor/reverse engineering background (ByePg, NoVmp, NtRays), now working on AI agent platforms (agentx, hindsight). RoboOmp is likely the result of building exceptionally deep code understanding capabilities.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;This project is not open source.&lt;/strong&gt;&lt;/p&gt;
+&lt;h2 id="are-there-similar-open-source-projects"&gt;Are There Similar Open Source Projects&lt;/h2&gt;
+&lt;p&gt;I looked around, and currently the closest ones are:&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;Project&lt;/th&gt;
+					&lt;th&gt;Description&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;a href="https://github.com/jonwiggins/optio"&gt;optio&lt;/a&gt; (962⭐)&lt;/td&gt;
+					&lt;td&gt;AI coding agent workflow orchestration, task → merged PR&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;a href="https://github.com/GabsFranke/claude-code-github-agent"&gt;claude-code-github-agent&lt;/a&gt;&lt;/td&gt;
+					&lt;td&gt;Hooks 40+ GitHub events, auto triage/review/fix, architecture most similar to roboomp&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;a href="https://github.com/sun-praise/software-factory"&gt;software-factory&lt;/a&gt;&lt;/td&gt;
+					&lt;td&gt;Issue/PR-driven automatic development system&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;But honestly, none reach roboomp&amp;rsquo;s level. Most are still at the &amp;ldquo;receive webhook → call LLM → post comment&amp;rdquo; stage. RoboOmp is the first I&amp;rsquo;ve seen that can autonomously read source code, understand code structure, participate in design discussions, and make precise fixes.&lt;/p&gt;
+&lt;h2 id="what-this-means"&gt;What This Means&lt;/h2&gt;
+&lt;p&gt;This made me realize that the capability boundaries of AI coding agents are expanding rapidly. A year ago we were discussing &amp;ldquo;can AI write correct code,&amp;rdquo; now the question is &amp;ldquo;can AI be a maintainer in open source communities.&amp;rdquo;&lt;/p&gt;
+&lt;p&gt;The capabilities roboomp demonstrated—reading code, understanding context, participating in discussions, making minimal fixes—are essentially what a junior maintainer does. If this capability continues to improve, the maintenance model of open source projects could undergo fundamental changes.&lt;/p&gt;
+&lt;p&gt;Think about it: what does an open source maintainer spend the most time on every day? Replying to issues, triaging bugs, writing small fixes. These are exactly what roboomp excels at. If every open source project could deploy such a bot, maintainers could focus their time on architectural decisions and community building.&lt;/p&gt;
+&lt;p&gt;Of course, current limitations are obvious—it can only handle problems with clear boundaries and well-defined scope. But this experience makes me believe that &amp;ldquo;AI maintainer&amp;rdquo; is not a distant future scenario, but something happening right now.&lt;/p&gt;</description></item><item><title>I'm Writing Articles Myself Again, and Some Thoughts on GPT-5.4</title><link>https://svtter.cn/en/p/im-writing-articles-myself-again-and-some-thoughts-on-gpt-5.4/</link><pubDate>Mon, 06 Apr 2026 22:05:42 +0800</pubDate><guid>https://svtter.cn/en/p/im-writing-articles-myself-again-and-some-thoughts-on-gpt-5.4/</guid><description>&lt;p&gt;I&amp;rsquo;ve gone back to writing articles &amp;ldquo;myself&amp;rdquo; again. The reason I say &amp;ldquo;myself&amp;rdquo; is:&lt;/p&gt;
 &lt;p&gt;Actually, my recent articles were all written through conversations with DeepSeek, where I had DeepSeek generate the output.&lt;/p&gt;
-&lt;p&gt;After generating the articles, I&amp;rsquo;d have Codex polish them. (But Codex&amp;rsquo;s polishing was absolute crap.)&lt;/p&gt;</description></item><item><title>Does Self-Hosting an LLM Really Let You Use It Without Limits?</title><link>https://svtter.cn/en/p/does-self-hosting-an-llm-really-let-you-use-it-without-limits/</link><pubDate>Thu, 19 Mar 2026 12:30:00 +0800</pubDate><guid>https://svtter.cn/en/p/does-self-hosting-an-llm-really-let-you-use-it-without-limits/</guid><description>&lt;p&gt;Many people start thinking seriously about self-hosting an LLM not because of technical romance, but because API bills, rate limits, or compliance requirements have started to collide with real business constraints.&lt;/p&gt;
+&lt;p&gt;After generating the articles, I&amp;rsquo;d have Codex polish them. (But Codex&amp;rsquo;s polishing was absolute crap.)&lt;/p&gt;
+&lt;p&gt;In between, I also tried having GPT-5.4 generate output—that is, communicate with me + write the first draft.&lt;/p&gt;
+&lt;h2 id="the-problem"&gt;The Problem&lt;/h2&gt;
+&lt;p&gt;The reason I stopped using GPT-5.4, despite looking like an incredibly powerful large model, is that its output was truly garbage. It had an overwhelmingly heavy AI flavor, read with a strong translation tone that was genuinely uncomfortable. Beyond the translation tone, another major issue was that it couldn&amp;rsquo;t express what I meant. In my view, Chinese is a language with rich semantics and nuance, so this kind of expression easily deviates from my own thoughts and intentions. I believe Chinese emphasizes subtle expression, not blunt straightforwardness. GPT-5.4 had a lot of blunt straightforwardness. It was very uncomfortable. I think readers would feel uncomfortable reading it too.&lt;/p&gt;
+&lt;p&gt;But fundamentally, the main problem is the AI flavor. AI-generated articles universally have this AI flavor problem, and GPT-5.4 is the most obvious.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Recently, it&amp;rsquo;s probably because Codex has a 2x discount, so everyone wants to try it. Plus, Simple Codex&amp;rsquo;s Terminal Benchmark certification score has given people a lot more confidence.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;The issue of not sounding human isn&amp;rsquo;t just my perspective. This is everyone&amp;rsquo;s complaint.&lt;/p&gt;
+&lt;blockquote class="twitter-tweet"&gt;&lt;p lang="zh" dir="ltr"&gt;先什么时候能让gpt讲人话，而不是叽里咕噜讲一堆车轱辘废话，难绷。&lt;/p&gt;&amp;mdash; 竹筒Tom (@0xAzathoth_) &lt;a href="https://twitter.com/0xAzAzathoth_/status/2040752766860329461?ref_src=twsrc%5Etfw"&gt;April 5, 2026&lt;/a&gt;&lt;/blockquote&gt; &lt;script async src="https://platform.twitter.com/widgets.js" charset="utf-8"&gt;&lt;/script&gt;
+&lt;p&gt;In recent articles, when I explained in conversation &amp;ldquo;don&amp;rsquo;t be aggressive toward vendors,&amp;rdquo; it would write &amp;ldquo;this article isn&amp;rsquo;t targeting anyone.&amp;rdquo; A typical example is the later articles discussing LLM pricing.&lt;/p&gt;
+&lt;p&gt;If it knew about the Chinese meme &amp;ldquo;I&amp;rsquo;m not targeting anyone, I&amp;rsquo;m saying everyone here is xx&amp;rdquo; (from a Stephen Chow movie). I don&amp;rsquo;t think it would express itself that way.&lt;/p&gt;
+&lt;p&gt;So I&amp;rsquo;ve decided to write articles myself—I&amp;rsquo;ll take responsibility for the results.&lt;/p&gt;
+&lt;h2 id="further-analysis---let-me-talk-about-other-things"&gt;Further Analysis - Let Me Talk About Other Things&lt;/h2&gt;
+&lt;p&gt;GPT-5.4 has another obvious problem: I said not to do something, but it still does it. Or it outputs content saying it will do something, then doesn&amp;rsquo;t do it in the next step. If this appears in a longer multi-round conversation, I think it&amp;rsquo;s acceptable. But in the current situation, having just said it would do something in the previous sentence, then not doing it in the next step—this performance, I feel, isn&amp;rsquo;t good enough.&lt;/p&gt;
+&lt;p&gt;ASI cares about not just &amp;ldquo;safety,&amp;rdquo; but actually &amp;ldquo;alignment.&amp;rdquo; SAM doesn&amp;rsquo;t understand this. Actually &amp;ldquo;not listening when told&amp;rdquo; is a failure of &amp;ldquo;alignment.&amp;rdquo; I don&amp;rsquo;t like Sam. This problem is actually a management problem. The safety team doesn&amp;rsquo;t get the promised 20% compute. So naturally alignment can&amp;rsquo;t be achieved.&lt;/p&gt;
+&lt;p&gt;I&amp;rsquo;ll add some supporting materials later. Or open a new blog to discuss this.&lt;/p&gt;
+&lt;p&gt;Regarding collaboration with OpenCode, rather than being more open, it&amp;rsquo;s actually targeted opposition. We users benefit from this. The harder vendors fight, the more users benefit.&lt;/p&gt;
+&lt;p&gt;When Opus quotas were reduced, Codex immediately switched to token-based billing.&lt;/p&gt;
+&lt;h2 id="a-few-words-about-doubao"&gt;A Few Words About Doubao&lt;/h2&gt;
+&lt;p&gt;Also, Doubao is a typical passive-aggressive master. Whether in group chat or voice, it&amp;rsquo;s the same. I don&amp;rsquo;t know where the training data went wrong.&lt;/p&gt;
+&lt;p&gt;Also, I didn&amp;rsquo;t expect the group chat assistant to get into arguments with people in the group 🤣&lt;/p&gt;
+&lt;h2 id="supplement"&gt;Supplement&lt;/h2&gt;
+&lt;p&gt;Happened to see Old Feng from Cloud Numbers also discussing this problem. &lt;a href="https://mp.weixin.qq.com/s/TINtWWri5ghccVnJ9BIEPw"&gt;&lt;em&gt;Yes, I Use AI to Write Articles&lt;/em&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;His articles don&amp;rsquo;t look as heavily AI-flavored. Maybe Opus is more suitable for writing.&lt;/p&gt;
+&lt;p&gt;Additionally, if you include your own writing style in the prompt, it might further reduce the AI feeling.&lt;/p&gt;</description></item><item><title>Does Self-Hosting an LLM Really Let You Use It Without Limits?</title><link>https://svtter.cn/en/p/does-self-hosting-an-llm-really-let-you-use-it-without-limits/</link><pubDate>Thu, 19 Mar 2026 12:30:00 +0800</pubDate><guid>https://svtter.cn/en/p/does-self-hosting-an-llm-really-let-you-use-it-without-limits/</guid><description>&lt;p&gt;Many people start thinking seriously about self-hosting an LLM not because of technical romance, but because API bills, rate limits, or compliance requirements have started to collide with real business constraints.&lt;/p&gt;
 &lt;p&gt;So a very natural question shows up: if the model runs on your own machine, does that mean you can finally use it without limits?&lt;/p&gt;
 &lt;p&gt;My answer is: &lt;strong&gt;no.&lt;/strong&gt; Self-hosting a model does not mean unlimited freedom. It mostly means that many of the constraints and costs previously absorbed by the platform are now transferred to you.&lt;/p&gt;
 &lt;p&gt;But there is a more useful second question: once usage gets large enough, can self-hosting actually become cheaper?&lt;/p&gt;
-&lt;p&gt;The answer is: &lt;strong&gt;possibly, but under stricter conditions than many people expect.&lt;/strong&gt;&lt;/p&gt;</description></item><item><title>Coding Performance and Model Cost-Effectiveness Analysis</title><link>https://svtter.cn/en/p/coding-performance-and-model-cost-effectiveness-analysis/</link><pubDate>Sat, 03 Jan 2026 00:00:00 +0000</pubDate><guid>https://svtter.cn/en/p/coding-performance-and-model-cost-effectiveness-analysis/</guid><description>&lt;p&gt;This is my analysis report on the coding performance and cost-effectiveness of several models, used to compare the performance and cost efficiency of different models in coding tasks, in order to select the most suitable model.&lt;/p&gt;
+&lt;p&gt;The answer is: &lt;strong&gt;possibly, but under stricter conditions than many people expect.&lt;/strong&gt;&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;In short: self-hosting an LLM does not mean unlimited freedom.&lt;/p&gt;
+&lt;p&gt;It means taking on part of the cost and responsibility that a platform would normally absorb. Self-hosting becomes financially attractive only when load stays high, utilization remains strong, and you can either accept model trade-offs or optimize the stack yourself.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id="local-deployment-does-not-mean-no-limits"&gt;Local deployment does not mean no limits&lt;/h2&gt;
+&lt;p&gt;Let us clear up the most common misunderstanding first.&lt;/p&gt;
+&lt;p&gt;Many people interpret &amp;ldquo;the model runs on my own machine&amp;rdquo; as &amp;ldquo;I can now use it however I want.&amp;rdquo; In reality, the limits do not disappear. They simply show up in a different form.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;The first limit is hardware.&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Parameter count, VRAM capacity, quantization level, KV cache, and concurrency are real physical constraints. Even a quantized 70B model still puts serious pressure on memory and bandwidth. Being able to run it does not mean it runs comfortably. Getting output does not mean latency and throughput are acceptable.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;The second limit is model capability itself.&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Hallucinations, knowledge cutoffs, long-context degradation, and unstable reasoning do not vanish just because the model sits on your own server. Deployment location does not change the model&amp;rsquo;s ceiling. More importantly, most so-called self-hosting setups use open-weight models, not the actual closed models behind systems like Claude or GPT.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;The third limit is responsibility transfer.&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;When you use an API, content safety, service stability, rate limiting, and much of the infrastructure burden are partially handled by the provider. Once you self-host, those problems do not go away. They become your monitoring, your operations, your review pipeline, and your incident response.&lt;/p&gt;
+&lt;p&gt;So &lt;strong&gt;self-hosting is not &amp;ldquo;use without limits.&amp;rdquo; It is &amp;ldquo;you own the boundaries.&amp;rdquo;&lt;/strong&gt;&lt;/p&gt;
+&lt;h2 id="the-real-calculation-is-not-just-the-price-of-a-gpu"&gt;The real calculation is not just the price of a GPU&lt;/h2&gt;
+&lt;p&gt;If you want to know whether self-hosting is worth it, the real comparison is not &amp;ldquo;how much does the card cost?&amp;rdquo; but these two larger accounts.&lt;/p&gt;
+&lt;p&gt;The annual cost of self-hosting can be written roughly like this:&lt;/p&gt;
+&lt;div class="codeblock"&gt;
+ &lt;div class="bar"&gt;&lt;span class="dots"&gt;● ● ●&lt;/span&gt;&lt;span&gt;text&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;Annual self-hosting cost = hardware depreciation + electricity + network / hosting + operations labor + redundancy for failures&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;The annual API cost is more direct:&lt;/p&gt;
+&lt;div class="codeblock"&gt;
+ &lt;div class="bar"&gt;&lt;span class="dots"&gt;● ● ●&lt;/span&gt;&lt;span&gt;text&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;Annual API cost = average daily token usage * price per million tokens * 365&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;That looks simple, but three details are often ignored.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Self-hosting is not a one-time hardware purchase.&lt;/strong&gt; Electricity, spare parts, hosting conditions, alerting, upgrades, and maintenance all keep happening.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;API pricing is not a single fixed number.&lt;/strong&gt; Model choice, input-output ratio, cache hit rate, and tool usage can all change the final bill significantly.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Utilization is easy to underestimate.&lt;/strong&gt; If your machine sits idle most of the time, a low per-inference cost means very little. On the other hand, if the workload is stable and the hardware stays busy, the financial case for self-hosting becomes much stronger.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;So the numbers below should be read as rough order-of-magnitude guidance, not as a procurement quote.&lt;/p&gt;
+&lt;h2 id="a-rough-but-useful-breakeven-table"&gt;A rough but useful breakeven table&lt;/h2&gt;
+&lt;p&gt;To keep the discussion simple, let us start with a deliberately rough set of assumptions:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;API pricing is estimated at roughly CNY 50 per million tokens&lt;/li&gt;
+&lt;li&gt;token usage counts both input and output together&lt;/li&gt;
+&lt;li&gt;local hardware is depreciated over 3 years&lt;/li&gt;
+&lt;li&gt;self-hosting cost includes baseline power and operations overhead&lt;/li&gt;
+&lt;li&gt;the local setup mainly assumes open-weight model inference, not strict parity with top closed models&lt;/li&gt;
+&lt;li&gt;this does not include training, fine-tuning, or a dedicated platform team&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Under those assumptions, you get a rough picture like this:&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th style="text-align: left"&gt;Scenario&lt;/th&gt;
+					&lt;th style="text-align: left"&gt;Daily token usage&lt;/th&gt;
+					&lt;th style="text-align: left"&gt;Likely local setup&lt;/th&gt;
+					&lt;th style="text-align: left"&gt;Annual self-hosting cost&lt;/th&gt;
+					&lt;th style="text-align: left"&gt;Annual API cost&lt;/th&gt;
+					&lt;th style="text-align: left"&gt;Rough conclusion&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td style="text-align: left"&gt;Light usage&lt;/td&gt;
+					&lt;td style="text-align: left"&gt;500K&lt;/td&gt;
+					&lt;td style="text-align: left"&gt;Single high-end consumer workstation&lt;/td&gt;
+					&lt;td style="text-align: left"&gt;CNY 20K - 40K&lt;/td&gt;
+					&lt;td style="text-align: left"&gt;about CNY 9K&lt;/td&gt;
+					&lt;td style="text-align: left"&gt;API is cheaper&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td style="text-align: left"&gt;Medium usage&lt;/td&gt;
+					&lt;td style="text-align: left"&gt;5M&lt;/td&gt;
+					&lt;td style="text-align: left"&gt;Dual-GPU or small inference workstation&lt;/td&gt;
+					&lt;td style="text-align: left"&gt;CNY 60K - 120K&lt;/td&gt;
+					&lt;td style="text-align: left"&gt;about CNY 91K&lt;/td&gt;
+					&lt;td style="text-align: left"&gt;Near breakeven&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td style="text-align: left"&gt;Heavy usage&lt;/td&gt;
+					&lt;td style="text-align: left"&gt;50M&lt;/td&gt;
+					&lt;td style="text-align: left"&gt;Multi-GPU server or cluster&lt;/td&gt;
+					&lt;td style="text-align: left"&gt;CNY 400K - 800K&lt;/td&gt;
+					&lt;td style="text-align: left"&gt;about CNY 912K&lt;/td&gt;
+					&lt;td style="text-align: left"&gt;Self-hosting may be cheaper&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;img src="https://pub-7004adda461c45dfaa1f3ec95693b444.r2.dev/images/migrated/cc222e2018d1bf2a.jpg" alt="An illustration showing how the balance shifts from API costs to local hardware investment as LLM usage grows from light to heavy"&gt;&lt;/p&gt;
+&lt;p&gt;If you want local quality to get as close as possible to top-tier closed models, this table usually moves upward again, because stronger models, more VRAM, and higher availability targets all push infrastructure and operations costs higher.&lt;/p&gt;
+&lt;p&gt;This table points to three things.&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Individuals and small teams usually do not save money with self-hosting.&lt;/strong&gt; If your workload is only a few hundred thousand tokens per day, APIs are still usually the more economical option. You spend less on hardware and avoid carrying the operations burden.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The real breakeven point tends to appear only in consistently high-usage scenarios.&lt;/strong&gt; Not one occasional spike, but a workload that stays high day after day. Only then can hardware cost be spread efficiently enough.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The larger the usage, the more attractive self-hosting becomes financially.&lt;/strong&gt; That is why large companies invest seriously in inference platforms. It is not because they enjoy complexity. It is because once the scale is large enough, the math really changes.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id="one-critical-condition-you-may-not-be-comparing-the-same-thing"&gt;One critical condition: you may not be comparing the same thing&lt;/h2&gt;
+&lt;p&gt;The biggest problem in many &amp;ldquo;self-hosting is cheaper than API&amp;rdquo; discussions is not the arithmetic. It is that the compared products are often not equivalent.&lt;/p&gt;
+&lt;p&gt;On the API side, you may be buying access to a top-tier closed model. On the local side, you may be running a quantized open-weight model. Both are called &amp;ldquo;LLMs,&amp;rdquo; but they are not the same product in a strict sense.&lt;/p&gt;
+&lt;p&gt;That means:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;if open-weight quality is acceptable for your use case, self-hosting may indeed save a lot of money&lt;/li&gt;
+&lt;li&gt;if your quality bar is high and you depend on the best closed models, the room for self-hosting becomes much smaller&lt;/li&gt;
+&lt;li&gt;if you compare a cheaper model to a more expensive model, the result is not just a deployment conclusion, but also a model-selection conclusion&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Put differently, &lt;strong&gt;many people think they are calculating deployment cost when they are actually accepting a capability downgrade first.&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;There is nothing wrong with that trade-off, but it should be stated clearly.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://pub-7004adda461c45dfaa1f3ec95693b444.r2.dev/images/migrated/78c2bd6bec6220c2.jpg" alt="An illustration showing that a closed cloud model and a local open-weight model are not fully equivalent in capability, cost, and operational burden"&gt;&lt;/p&gt;
+&lt;h2 id="what-self-hosting-gives-you-besides-cost-savings"&gt;What self-hosting gives you besides cost savings&lt;/h2&gt;
+&lt;p&gt;If a company still chooses to self-host after doing the math, it is usually not only about saving API money.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Data control.&lt;/strong&gt; Some businesses simply do not want raw data flowing through third-party providers for long-term operational or compliance reasons. Local deployment makes the compliance and audit path easier to manage.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Customization.&lt;/strong&gt; You can optimize around your own tasks with quantization, routing, distillation, fine-tuning, and tighter integration into internal systems. Standard APIs usually give you less freedom here.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A more predictable cost ceiling.&lt;/strong&gt; API pricing scales directly with usage. When the business grows, the bill grows with it. Self-hosting has a large upfront investment, but under high and stable load, the cost curve is often easier to predict.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Offline operation and availability.&lt;/strong&gt; If your environment requires internal-only deployment, or if you cannot accept key workflows depending entirely on external services, local deployment may simply fit the engineering requirements better.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id="a-more-practical-decision-framework"&gt;A more practical decision framework&lt;/h2&gt;
+&lt;p&gt;If you do not want to model every variable from day one, start with these three questions.&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Is your workload consistently high over time?&lt;/strong&gt; If you only see occasional spikes rather than sustained token usage every day, APIs are often still the better choice because you are not paying for idle hardware.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Can you accept the gap between a local model and a closed flagship model?&lt;/strong&gt; If your business depends on best-in-class model quality, a large part of the claimed savings may come from lowering model quality rather than from deployment efficiency alone.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Do you actually have the ability to operate an inference service long term?&lt;/strong&gt; What happens when a GPU fails, drivers conflict, service latency spikes, the model version needs to change, or rate limiting and monitoring need to be built? If nobody owns these questions, the issue is no longer just cost. It becomes a delivery problem.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id="conclusion"&gt;Conclusion&lt;/h2&gt;
+&lt;p&gt;Back to the original question: does self-hosting an LLM really let you use it without limits?&lt;/p&gt;
+&lt;p&gt;My answer is still: &lt;strong&gt;no.&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;It does not remove hardware bottlenecks, erase model capability gaps, or magically solve moderation, reliability, and operations work for you. What it gives you is not absolute freedom, but more control and the responsibility that comes with it.&lt;/p&gt;
+&lt;p&gt;At the same time, &lt;strong&gt;self-hosting is absolutely not a fake option.&lt;/strong&gt; It becomes increasingly reasonable when several conditions are true at once:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;your token usage stays high for a long time&lt;/li&gt;
+&lt;li&gt;the workload is stable and hardware utilization remains high&lt;/li&gt;
+&lt;li&gt;open-weight models are acceptable, or you already have the ability to optimize them well&lt;/li&gt;
+&lt;li&gt;data control, internal deployment, or predictable cost ceilings matter to you&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;If you are an individual, a small team, or just an occasional heavy user, APIs are still usually the more practical answer: less effort, less operational burden, and lower cost of experimentation.&lt;/p&gt;
+&lt;p&gt;If you are already in the phase where you burn tokens steadily every day, then it is worth calculating the full picture instead of staring only at API unit prices. Very often the answer is not &amp;ldquo;now I can use it without limits,&amp;rdquo; but a more grounded question that matters more: &lt;strong&gt;is this worth owning yourself?&lt;/strong&gt;&lt;/p&gt;</description></item><item><title>Coding Performance and Model Cost-Effectiveness Analysis</title><link>https://svtter.cn/en/p/coding-performance-and-model-cost-effectiveness-analysis/</link><pubDate>Sat, 03 Jan 2026 00:00:00 +0000</pubDate><guid>https://svtter.cn/en/p/coding-performance-and-model-cost-effectiveness-analysis/</guid><description>&lt;p&gt;This is my analysis report on the coding performance and cost-effectiveness of several models, used to compare the performance and cost efficiency of different models in coding tasks, in order to select the most suitable model.&lt;/p&gt;
 &lt;iframe src="model-comparison.pdf" style="width:100%; height:85vh; border:0;"&gt;&lt;/iframe&gt;
 
 &lt;p&gt;For Chinese language tasks, using GLM 4.7 is clearly more cost-effective. The price of 2000 RMB basically covers a year of usage.
-The downside is that during peak hours, even the enterprise MAX version can be very slow.&lt;/p&gt;</description></item><item><title>Why Agent</title><link>https://svtter.cn/en/p/why-agent/</link><pubDate>Tue, 30 Sep 2025 11:54:06 +0800</pubDate><guid>https://svtter.cn/en/p/why-agent/</guid><description>&lt;p&gt;I&amp;rsquo;ve always had a question: Why do we need agent frameworks? Aren&amp;rsquo;t large models enough on their own? This article reflects my current understanding of the subject.&lt;/p&gt;
+The downside is that during peak hours, even the enterprise MAX version can be very slow.&lt;/p&gt;
+&lt;p&gt;From my practical experience, the capabilities of minimax m2.1 far exceed those of GLM 4.7.&lt;/p&gt;</description></item><item><title>Why Agent</title><link>https://svtter.cn/en/p/why-agent/</link><pubDate>Tue, 30 Sep 2025 11:54:06 +0800</pubDate><guid>https://svtter.cn/en/p/why-agent/</guid><description>&lt;p&gt;I&amp;rsquo;ve always had a question: Why do we need agent frameworks? Aren&amp;rsquo;t large models enough on their own? This article reflects my current understanding of the subject.&lt;/p&gt;
 &lt;p&gt;After using several tools extensively and participating in multiple agent projects recently, I&amp;rsquo;ve reached some conclusions.&lt;/p&gt;
 &lt;h2 id="the-limitations-of-llms"&gt;The Limitations of LLMs&lt;/h2&gt;
 &lt;p&gt;The primary reason for using agents is the inherent limitations of LLMs.&lt;/p&gt;
-&lt;p&gt;First and foremost is the &lt;strong&gt;context window&lt;/strong&gt;, as explicitly mentioned in &lt;a href="https://docs.langchain.com/oss/python/deepagents/subagents#why-use-subagents%3F"&gt;langchain/subagent&lt;/a&gt;. Although many modern models have significantly expanded context windows (GPT-4 Turbo 128K, Claude-3.5 Sonnet 200K, Gemini-1.5 Pro up to 2M), they are still insufficient for truly complex tasks. For example, processing a massive codebase or analyzing hundreds of documents quickly exhausts these limits. Furthermore, processing extremely long contexts is both expensive and slow.&lt;/p&gt;</description></item><item><title>Poor Performance of Large Models on Specific Tasks</title><link>https://svtter.cn/en/p/poor-performance-of-large-models-on-specific-tasks/</link><pubDate>Thu, 19 Jun 2025 16:34:32 +0800</pubDate><guid>https://svtter.cn/en/p/poor-performance-of-large-models-on-specific-tasks/</guid><description>&lt;p&gt;Vision large models perform poorly on some specific tasks but perform better with formatted text. Here, I use the localization of meter reading areas as an example to demonstrate the performance of large models.&lt;/p&gt;
+&lt;p&gt;First and foremost is the &lt;strong&gt;context window&lt;/strong&gt;, as explicitly mentioned in &lt;a href="https://docs.langchain.com/oss/python/deepagents/subagents#why-use-subagents%3F"&gt;langchain/subagent&lt;/a&gt;. Although many modern models have significantly expanded context windows (GPT-4 Turbo 128K, Claude-3.5 Sonnet 200K, Gemini-1.5 Pro up to 2M), they are still insufficient for truly complex tasks. For example, processing a massive codebase or analyzing hundreds of documents quickly exhausts these limits. Furthermore, processing extremely long contexts is both expensive and slow.&lt;/p&gt;
+&lt;p&gt;Beyond context, there are other capability gaps:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Vision Capabilities&lt;/strong&gt;: While modern VLMs (Vision Language Models) are powerful, traditional CV (Computer Vision) models often perform better in specific scenarios. Additionally, some models (like DeepSeek-V3) don&amp;rsquo;t have native vision capabilities.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Resource Access&lt;/strong&gt;: LLMs cannot directly interact with databases, file systems, or network services.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Specialized Tools&lt;/strong&gt;: Tools for code execution, complex mathematics, or data analysis require protocols like MCP to be accessible to an LLM.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id="what-agents-can-do"&gt;What Agents Can Do&lt;/h2&gt;
+&lt;p&gt;Beyond addressing the limitations above, here are some practical ways agents add value.&lt;/p&gt;
+&lt;h3 id="domain-specific-text-processing"&gt;Domain-Specific Text Processing&lt;/h3&gt;
+&lt;p&gt;Agents can process different text segments (contexts) independently.&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Context Optimization&lt;/strong&gt;: Agents can compress or selectively provide context, effectively extending the usable context window.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Performance Gains&lt;/strong&gt;: An LLM within an agent can focus on a single, specific task, leading to better performance. When given too much text, LLMs often struggle to identify key information; smaller, targeted context makes this much easier.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Specialized Knowledge&lt;/strong&gt;: LLMs are trained on general data. To make an agent a domain expert, we can inject specific knowledge directly into its context.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id="visual-capability-integration"&gt;Visual Capability Integration&lt;/h3&gt;
+&lt;p&gt;Through agents, we can integrate traditional vision models to handle tasks that LLMs struggle with. For example, using an MCP (Model Context Protocol) to bridge an agent with vision capabilities.&lt;/p&gt;
+&lt;p&gt;A notable example is &lt;a href="https://docs.bigmodel.cn/cn/coding-plan/mcp/vision-mcp-server"&gt;Zhipu&amp;rsquo;s Vision MCP&lt;/a&gt;. Using this MCP in conjunction with an agent significantly enhances visual processing power. This highlights the value of MCP servers that integrate specialized services.&lt;/p&gt;
+&lt;h2 id="further-reading"&gt;Further Reading&lt;/h2&gt;
+&lt;blockquote class="twitter-tweet"&gt;&lt;p lang="zh" dir="ltr"&gt;大家经常聊的 Agent，很多时候其实只是一个 Workflow。这两个概念混用，会导致产品设计和技术选型上走很多弯路。&lt;br&gt;&lt;br&gt;Anthropic 给了一个很清晰的划分，核心区别在于：&lt;br&gt;系统执行任务时，是由代码预设路径（Code-Driven），还是由LLM自己动态决定下一步（LLM-Driven）。前者是 Workflow，后者才是…&lt;/p&gt;&amp;mdash; 一泽Eze (@eze_is_1) &lt;a href="https://twitter.com/eze_is_1/status/1982740850070425826?ref_src=twsrc%5Etfw"&gt;October 27, 2025&lt;/a&gt;&lt;/blockquote&gt; &lt;script async src="https://platform.twitter.com/widgets.js" charset="utf-8"&gt;&lt;/script&gt;
+&lt;p&gt;Agents and workflows allow LLMs to use tools. While the input and output remain text, the nature of what that text represents has changed. The creator of the text is no longer necessarily a human.&lt;/p&gt;
+&lt;h2 id="agent-frameworks"&gt;Agent Frameworks&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://ai.pydantic.dev/"&gt;Pydantic AI&lt;/a&gt;: I find this particularly useful because it integrates Pydantic models into the agent framework, making it much easier to debug. I&amp;rsquo;ve tested its integration with &lt;a href="https://ai.pydantic.dev/"&gt;Qwen3&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://www.langchain.com/"&gt;LangChain&lt;/a&gt;: I haven&amp;rsquo;t used this in production, only for basic debugging. The API changes frequently, which can be challenging. One minor issue is prompt handling; &lt;a href="https://svtter.cn/p/string-template-in-prompt.md/"&gt;I used Jinja to solve this&lt;/a&gt;. Alternatively, the &amp;ldquo;LangChain way&amp;rdquo; involves using &lt;a href="https://python.langchain.com/docs/concepts/prompt_templates/#string-prompttemplates"&gt;PromptTemplates&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;</description></item><item><title>Poor Performance of Large Models on Specific Tasks</title><link>https://svtter.cn/en/p/poor-performance-of-large-models-on-specific-tasks/</link><pubDate>Thu, 19 Jun 2025 16:34:32 +0800</pubDate><guid>https://svtter.cn/en/p/poor-performance-of-large-models-on-specific-tasks/</guid><description>&lt;p&gt;Vision large models perform poorly on some specific tasks but perform better with formatted text. Here, I use the localization of meter reading areas as an example to demonstrate the performance of large models.&lt;/p&gt;
 &lt;h2 id="source-code"&gt;Source Code&lt;/h2&gt;
 &lt;p&gt;&lt;a href="https://github.com/Svtter/vl-model/pull/4"&gt;https://github.com/Svtter/vl-model/pull/4&lt;/a&gt;&lt;/p&gt;
 &lt;h2 id="test-tasks"&gt;Test Tasks&lt;/h2&gt;
@@ -23,7 +425,25 @@ The downside is that during peak hours, even the enterprise MAX version can be v
 &lt;/ol&gt;
 &lt;h2 id="test-file"&gt;Test File&lt;/h2&gt;
 &lt;p&gt;&lt;img src="https://pub-7004adda461c45dfaa1f3ec95693b444.r2.dev/images/migrated/fb5db1ccc4523e24.jpg" alt="Original Meter"&gt;&lt;/p&gt;
-&lt;p&gt;We can observe the performance differences among various models from these test results:&lt;/p&gt;</description></item><item><title>Using uv to publish Python packages</title><link>https://svtter.cn/en/p/using-uv-to-publish-python-packages/</link><pubDate>Tue, 03 Jun 2025 15:54:28 +0800</pubDate><guid>https://svtter.cn/en/p/using-uv-to-publish-python-packages/</guid><description>&lt;div class="codeblock"&gt;
+&lt;p&gt;We can observe the performance differences among various models from these test results:&lt;/p&gt;
+&lt;h2 id="test-results-comparison"&gt;Test Results Comparison&lt;/h2&gt;
+&lt;h3 id="results-using-bounding-boxes-as-prompts"&gt;Results Using Bounding Boxes as Prompts&lt;/h3&gt;
+&lt;p&gt;&lt;img src="https://pub-7004adda461c45dfaa1f3ec95693b444.r2.dev/images/migrated/c710645e8d3cad78.png" alt="Overall Test Results"&gt;&lt;/p&gt;
+&lt;h3 id="detailed-performance-of-each-model"&gt;Detailed Performance of Each Model&lt;/h3&gt;
+&lt;h4 id="anthropic-claude-35-sonnet"&gt;Anthropic Claude 3.5 Sonnet&lt;/h4&gt;
+&lt;p&gt;&lt;img src="https://pub-7004adda461c45dfaa1f3ec95693b444.r2.dev/images/migrated/9d217b7dca591b71.png" alt="Claude 3.5 Sonnet Test Results"&gt;&lt;/p&gt;
+&lt;h4 id="google-gemini-25-pro"&gt;Google Gemini 2.5 Pro&lt;/h4&gt;
+&lt;p&gt;&lt;img src="https://pub-7004adda461c45dfaa1f3ec95693b444.r2.dev/images/migrated/557af49760a22bf8.png" alt="Gemini 2.5 Pro Test Results"&gt;&lt;/p&gt;
+&lt;h4 id="openai-gpt-4o"&gt;OpenAI GPT-4o&lt;/h4&gt;
+&lt;p&gt;&lt;img src="https://pub-7004adda461c45dfaa1f3ec95693b444.r2.dev/images/migrated/d9df30f8f6d9f5c2.png" alt="GPT-4o Test Results"&gt;&lt;/p&gt;
+&lt;h2 id="analysis-summary"&gt;Analysis Summary&lt;/h2&gt;
+&lt;p&gt;From these test results, we can observe:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Differences in Visual Recognition Capabilities&lt;/strong&gt;: Different models exhibit significant performance variations when handling the same visual task.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Formatted Text Processing&lt;/strong&gt;: Compared to visual tasks, models perform more stably when processing structured text.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Model Characteristics&lt;/strong&gt;: Each model has its unique strengths and limitations.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;These results remind us to evaluate the suitability of AI models based on specific task types when making selections.&lt;/p&gt;</description></item><item><title>Using uv to publish Python packages</title><link>https://svtter.cn/en/p/using-uv-to-publish-python-packages/</link><pubDate>Tue, 03 Jun 2025 15:54:28 +0800</pubDate><guid>https://svtter.cn/en/p/using-uv-to-publish-python-packages/</guid><description>&lt;div class="codeblock"&gt;
  &lt;div class="bar"&gt;&lt;span class="dots"&gt;● ● ●&lt;/span&gt;&lt;span&gt;toml&lt;/span&gt;&lt;/div&gt;
  &lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
 &lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
@@ -98,7 +518,18 @@ The downside is that during peak hours, even the enterprise MAX version can be v
 &lt;/div&gt;
 &lt;p&gt;Since migrating from pdm to uv, besides dependency management, I also wanted to use uv for publishing packages.&lt;/p&gt;
 &lt;h2 id="method-1"&gt;Method 1&lt;/h2&gt;
-&lt;p&gt;LLMs provided a solution, suggesting to add the following content in pyproject.toml:&lt;/p&gt;</description></item><item><title>Deployment of Dify 1.2.0</title><link>https://svtter.cn/en/p/deployment-of-dify-1.2.0/</link><pubDate>Tue, 22 Apr 2025 11:20:02 +0800</pubDate><guid>https://svtter.cn/en/p/deployment-of-dify-1.2.0/</guid><description>&lt;div class="codeblock"&gt;
+&lt;p&gt;LLMs provided a solution, suggesting to add the following content in pyproject.toml:&lt;/p&gt;
+&lt;p&gt;After adding this content, we run:&lt;/p&gt;
+&lt;p&gt;Then run:&lt;/p&gt;
+&lt;p&gt;The package can then be published.&lt;/p&gt;
+&lt;h2 id="method-2"&gt;Method 2&lt;/h2&gt;
+&lt;p&gt;Since there are many projects using pdm, directly modifying pdm can also cause significant inconvenience.&lt;/p&gt;
+&lt;p&gt;You can still use pdm as the &lt;code&gt;build-system&lt;/code&gt; but use uv as the package management tool.&lt;/p&gt;
+&lt;p&gt;In other words:&lt;/p&gt;
+&lt;p&gt;even&lt;/p&gt;
+&lt;h2 id="some-thoughts"&gt;Some Thoughts&lt;/h2&gt;
+&lt;p&gt;LLMs are already quite powerful. However, LLMs cannot guarantee the accuracy of generated content, requiring human verification. Therefore, the human who verifies the output is essential.&lt;/p&gt;
+&lt;p&gt;This code must be verified by a human to work. Of course, if it&amp;rsquo;s merely about modifying content, LLMs can collaborate with us, in the form of a cursor.&lt;/p&gt;</description></item><item><title>Deployment of Dify 1.2.0</title><link>https://svtter.cn/en/p/deployment-of-dify-1.2.0/</link><pubDate>Tue, 22 Apr 2025 11:20:02 +0800</pubDate><guid>https://svtter.cn/en/p/deployment-of-dify-1.2.0/</guid><description>&lt;div class="codeblock"&gt;
  &lt;div class="bar"&gt;&lt;span class="dots"&gt;● ● ●&lt;/span&gt;&lt;span&gt;bash&lt;/span&gt;&lt;/div&gt;
  &lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
 &lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
@@ -197,7 +628,166 @@ The downside is that during peak hours, even the enterprise MAX version can be v
 &lt;p&gt;However, sometimes we have local computing resources and prefer not to use cloud-based resources for LLM call monitoring, so we might not consider LangSmith.&lt;/p&gt;
 &lt;p&gt;In such cases, we can use Langfuse for this purpose.&lt;/p&gt;
 &lt;h2 id="deployment"&gt;Deployment&lt;/h2&gt;
-&lt;p&gt;Deploying Langfuse is very simple; all you need to do is:&lt;/p&gt;</description></item><item><title>Diffusion Model</title><link>https://svtter.cn/en/p/diffusion-model/</link><pubDate>Sat, 05 Apr 2025 21:51:38 +0800</pubDate><guid>https://svtter.cn/en/p/diffusion-model/</guid><description>&lt;div class="codeblock"&gt;
+&lt;p&gt;Deploying Langfuse is very simple; all you need to do is:&lt;/p&gt;
+&lt;div class="codeblock"&gt;
+ &lt;div class="bar"&gt;&lt;span class="dots"&gt;● ● ●&lt;/span&gt;&lt;span&gt;bash&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git clone https://github.com/langfuse/langfuse.git
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nb"&gt;cd&lt;/span&gt; langfuse
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;docker compose up -d&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;This way, the deployment is successful.&lt;/p&gt;
+&lt;h2 id="replacement"&gt;Replacement&lt;/h2&gt;
+&lt;p&gt;If you previously used OpenAI&amp;rsquo;s SDK, you can continue using it as follows.&lt;/p&gt;
+&lt;p&gt;Install langfuse in the project:&lt;/p&gt;
+&lt;div class="codeblock"&gt;
+ &lt;div class="bar"&gt;&lt;span class="dots"&gt;● ● ●&lt;/span&gt;&lt;span&gt;bash&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;pip install langfuse&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;To configure the API key, you need to use it in the deployed langfuse:&lt;/p&gt;
+&lt;div class="codeblock"&gt;
+ &lt;div class="bar"&gt;&lt;span class="dots"&gt;● ● ●&lt;/span&gt;&lt;span&gt;bash&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nv"&gt;LANGFUSE_SECRET_KEY&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&amp;lt;secret key&amp;gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nv"&gt;LANGFUSE_PUBLIC_KEY&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&amp;lt;public key&amp;gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nv"&gt;LANGFUSE_HOST&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;http://localhost:3001&amp;#34;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Here I have set the Langfuse port to &lt;code&gt;3001&lt;/code&gt;; you should adjust according to your own configuration.&lt;/p&gt;
+&lt;p&gt;Simply replace the original OpenAI configuration:&lt;/p&gt;
+&lt;div class="codeblock"&gt;
+ &lt;div class="bar"&gt;&lt;span class="dots"&gt;● ● ●&lt;/span&gt;&lt;span&gt;python&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-python" data-lang="python"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt;# remove: import openai&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="kn"&gt;from&lt;/span&gt; &lt;span class="nn"&gt;langfuse.openai&lt;/span&gt; &lt;span class="kn"&gt;import&lt;/span&gt; &lt;span class="n"&gt;openai&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;In addition, langfuse also supports &lt;code&gt;langchain&lt;/code&gt; and &lt;code&gt;llamaindex&lt;/code&gt;, which will not be elaborated on further here.&lt;/p&gt;
+&lt;h2 id="thoughts"&gt;Thoughts&lt;/h2&gt;
+&lt;p&gt;Coze is also developing a large model agent framework, but the approach is quite different. Coze is building everything, including workflows and LLMs, making it relatively closed.&lt;/p&gt;
+&lt;p&gt;However, langfuse is more open, allowing the use of langchain and other models.&lt;/p&gt;
+&lt;p&gt;As a developer from a small company, I prefer the langfuse model because it offers more choices. However, if the project timeline is tight and Coze is barely usable, I would choose Coze.&lt;/p&gt;
+&lt;h2 id="issues"&gt;Issues&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;An exception occurred when I replaced the OpenAI SDK:&lt;/li&gt;
+&lt;/ol&gt;
+&lt;div class="codeblock"&gt;
+ &lt;div class="bar"&gt;&lt;span class="dots"&gt;● ● ●&lt;/span&gt;&lt;span&gt;bash&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;Unexpected error occurred. Please check your request and contact support: https://langfuse.com/support.&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;ol start="2"&gt;
+&lt;li&gt;I still encountered issues when testing &lt;code&gt;test_langfuse.py&lt;/code&gt;:&lt;/li&gt;
+&lt;/ol&gt;
+&lt;div class="codeblock"&gt;
+ &lt;div class="bar"&gt;&lt;span class="dots"&gt;● ● ●&lt;/span&gt;&lt;span&gt;python&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt; 1
+&lt;/span&gt;&lt;span class="lnt"&gt; 2
+&lt;/span&gt;&lt;span class="lnt"&gt; 3
+&lt;/span&gt;&lt;span class="lnt"&gt; 4
+&lt;/span&gt;&lt;span class="lnt"&gt; 5
+&lt;/span&gt;&lt;span class="lnt"&gt; 6
+&lt;/span&gt;&lt;span class="lnt"&gt; 7
+&lt;/span&gt;&lt;span class="lnt"&gt; 8
+&lt;/span&gt;&lt;span class="lnt"&gt; 9
+&lt;/span&gt;&lt;span class="lnt"&gt;10
+&lt;/span&gt;&lt;span class="lnt"&gt;11
+&lt;/span&gt;&lt;span class="lnt"&gt;12
+&lt;/span&gt;&lt;span class="lnt"&gt;13
+&lt;/span&gt;&lt;span class="lnt"&gt;14
+&lt;/span&gt;&lt;span class="lnt"&gt;15
+&lt;/span&gt;&lt;span class="lnt"&gt;16
+&lt;/span&gt;&lt;span class="lnt"&gt;17
+&lt;/span&gt;&lt;span class="lnt"&gt;18
+&lt;/span&gt;&lt;span class="lnt"&gt;19
+&lt;/span&gt;&lt;span class="lnt"&gt;20
+&lt;/span&gt;&lt;span class="lnt"&gt;21
+&lt;/span&gt;&lt;span class="lnt"&gt;22
+&lt;/span&gt;&lt;span class="lnt"&gt;23
+&lt;/span&gt;&lt;span class="lnt"&gt;24
+&lt;/span&gt;&lt;span class="lnt"&gt;25
+&lt;/span&gt;&lt;span class="lnt"&gt;26
+&lt;/span&gt;&lt;span class="lnt"&gt;27
+&lt;/span&gt;&lt;span class="lnt"&gt;28
+&lt;/span&gt;&lt;span class="lnt"&gt;29
+&lt;/span&gt;&lt;span class="lnt"&gt;30
+&lt;/span&gt;&lt;span class="lnt"&gt;31
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-python" data-lang="python"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="kn"&gt;import&lt;/span&gt; &lt;span class="nn"&gt;os&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="kn"&gt;from&lt;/span&gt; &lt;span class="nn"&gt;langfuse.decorators&lt;/span&gt; &lt;span class="kn"&gt;import&lt;/span&gt; &lt;span class="n"&gt;observe&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="kn"&gt;from&lt;/span&gt; &lt;span class="nn"&gt;langfuse.openai&lt;/span&gt; &lt;span class="kn"&gt;import&lt;/span&gt; &lt;span class="n"&gt;openai&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nd"&gt;@observe&lt;/span&gt;&lt;span class="p"&gt;()&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;def&lt;/span&gt; &lt;span class="nf"&gt;story&lt;/span&gt;&lt;span class="p"&gt;():&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="k"&gt;return&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;openai&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;chat&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;completions&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;create&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;model&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;moonshot-v1-auto&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;max_tokens&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="mi"&gt;100&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;messages&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;{&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;role&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;system&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;content&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;You are a great storyteller.&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;},&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;{&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;role&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;user&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;content&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;Once upon a time in a galaxy far, far away...&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;},&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;],&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;choices&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;message&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;content&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nd"&gt;@observe&lt;/span&gt;&lt;span class="p"&gt;()&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;def&lt;/span&gt; &lt;span class="nf"&gt;main&lt;/span&gt;&lt;span class="p"&gt;():&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="k"&gt;return&lt;/span&gt; &lt;span class="n"&gt;story&lt;/span&gt;&lt;span class="p"&gt;()&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;def&lt;/span&gt; &lt;span class="nf"&gt;test_langfuse&lt;/span&gt;&lt;span class="p"&gt;():&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="k"&gt;assert&lt;/span&gt; &lt;span class="n"&gt;os&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;getenv&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;OPENAI_BASE_URL&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="ow"&gt;is&lt;/span&gt; &lt;span class="ow"&gt;not&lt;/span&gt; &lt;span class="kc"&gt;None&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="k"&gt;assert&lt;/span&gt; &lt;span class="n"&gt;os&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;getenv&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;OPENAI_API_KEY&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="ow"&gt;is&lt;/span&gt; &lt;span class="ow"&gt;not&lt;/span&gt; &lt;span class="kc"&gt;None&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;main&lt;/span&gt;&lt;span class="p"&gt;()&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Regarding this issue, I have opened a &lt;a href="https://github.com/orgs/langfuse/discussions/6529"&gt;discussion&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Additionally, if you wish to view the original code, you can obtain it from &lt;a href="https://github.com/svtter/pdf-reader"&gt;https://github.com/svtter/pdf-reader&lt;/a&gt;.&lt;/p&gt;</description></item><item><title>Diffusion Model</title><link>https://svtter.cn/en/p/diffusion-model/</link><pubDate>Sat, 05 Apr 2025 21:51:38 +0800</pubDate><guid>https://svtter.cn/en/p/diffusion-model/</guid><description>&lt;div class="codeblock"&gt;
  &lt;div class="bar"&gt;&lt;span class="dots"&gt;● ● ●&lt;/span&gt;&lt;span&gt;text&lt;/span&gt;&lt;/div&gt;
  &lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
 &lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
@@ -287,4 +877,101 @@ The downside is that during peak hours, even the enterprise MAX version can be v
 &lt;/div&gt;
 &lt;/div&gt;
 &lt;/div&gt;
-&lt;p&gt;The load function is used to load a specific OpenAI model. This is based on &lt;code&gt;ViT-B/32&lt;/code&gt;, a Vision Transformer 32B.&lt;/p&gt;</description></item><item><title>Where to Put Your Data Folder</title><link>https://svtter.cn/en/p/where-to-put-your-data-folder/</link><pubDate>Mon, 24 Feb 2025 14:34:56 +0800</pubDate><guid>https://svtter.cn/en/p/where-to-put-your-data-folder/</guid><description>&lt;p&gt;When training models, we should place data and code in the same location as much as possible.&lt;/p&gt;</description></item><item><title>Browsing and Storing Image Datasets</title><link>https://svtter.cn/en/p/browsing-and-storing-image-datasets/</link><pubDate>Sun, 12 Jan 2025 18:31:12 +0800</pubDate><guid>https://svtter.cn/en/p/browsing-and-storing-image-datasets/</guid><description>&lt;p&gt;Browsing datasets can be quite troublesome, especially when the dataset is large.&lt;/p&gt;</description></item></channel></rss>
+&lt;p&gt;The load function is used to load a specific OpenAI model. This is based on &lt;code&gt;ViT-B/32&lt;/code&gt;, a Vision Transformer 32B.&lt;/p&gt;
+&lt;p&gt;It can be seen that the vision encoders supported by OpenAI roughly include the following types:&lt;/p&gt;
+&lt;div class="codeblock"&gt;
+ &lt;div class="bar"&gt;&lt;span class="dots"&gt;● ● ●&lt;/span&gt;&lt;span&gt;python&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt; 1
+&lt;/span&gt;&lt;span class="lnt"&gt; 2
+&lt;/span&gt;&lt;span class="lnt"&gt; 3
+&lt;/span&gt;&lt;span class="lnt"&gt; 4
+&lt;/span&gt;&lt;span class="lnt"&gt; 5
+&lt;/span&gt;&lt;span class="lnt"&gt; 6
+&lt;/span&gt;&lt;span class="lnt"&gt; 7
+&lt;/span&gt;&lt;span class="lnt"&gt; 8
+&lt;/span&gt;&lt;span class="lnt"&gt; 9
+&lt;/span&gt;&lt;span class="lnt"&gt;10
+&lt;/span&gt;&lt;span class="lnt"&gt;11
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-python" data-lang="python"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;_MODELS&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="s2"&gt;&amp;#34;RN50&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;https://openaipublic.azureedge.net/clip/models/afeb0e10f9e5a86da6080e35cf09123aca3b358a0c3e3b6c78a7b63bc04b6762/RN50.pt&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="s2"&gt;&amp;#34;RN101&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;https://openaipublic.azureedge.net/clip/models/8fa8567bab74a42d41c5915025a8e4538c3bdbe8804a470a72f30b0d94fab599/RN101.pt&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="s2"&gt;&amp;#34;RN50x4&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;https://openaipublic.azureedge.net/clip/models/7e526bd135e493cef0776de27d5f42653e6b4c8bf9e0f653bb11773263205fdd/RN50x4.pt&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="s2"&gt;&amp;#34;RN50x16&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;https://openaipublic.azureedge.net/clip/models/52378b407f34354e150460fe41077663dd5b39c54cd0bfd2b27167a4a06ec9aa/RN50x16.pt&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="s2"&gt;&amp;#34;RN50x64&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;https://openaipublic.azureedge.net/clip/models/be1cfb55d75a9666199fb2206c106743da0f6468c9d327f3e0d0a543a9919d9c/RN50x64.pt&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="s2"&gt;&amp;#34;ViT-B/32&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;https://openaipublic.azureedge.net/clip/models/40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af/ViT-B-32.pt&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="s2"&gt;&amp;#34;ViT-B/16&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;https://openaipublic.azureedge.net/clip/models/5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f/ViT-B-16.pt&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="s2"&gt;&amp;#34;ViT-L/14&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;https://openaipublic.azureedge.net/clip/models/b8cca3fd41ae0c99ba7e8951adf17d267cdb84cd88be6f7c2e0eca1737a03836/ViT-L-14.pt&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="s2"&gt;&amp;#34;ViT-L/14@336px&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;https://openaipublic.azureedge.net/clip/models/3035c92b350959924f9f00213499208652fc7ea050643e8b385c2dac08641f02/ViT-L-14-336px.pt&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Assuming the model has already been downloaded, let&amp;rsquo;s examine how the _transform preprocessing works:&lt;/p&gt;
+&lt;div class="codeblock"&gt;
+ &lt;div class="bar"&gt;&lt;span class="dots"&gt;● ● ●&lt;/span&gt;&lt;span&gt;python&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;span class="lnt"&gt;4
+&lt;/span&gt;&lt;span class="lnt"&gt;5
+&lt;/span&gt;&lt;span class="lnt"&gt;6
+&lt;/span&gt;&lt;span class="lnt"&gt;7
+&lt;/span&gt;&lt;span class="lnt"&gt;8
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-python" data-lang="python"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;def&lt;/span&gt; &lt;span class="nf"&gt;_transform&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;n_px&lt;/span&gt;&lt;span class="p"&gt;):&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="k"&gt;return&lt;/span&gt; &lt;span class="n"&gt;Compose&lt;/span&gt;&lt;span class="p"&gt;([&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;Resize&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;n_px&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="n"&gt;interpolation&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="n"&gt;BICUBIC&lt;/span&gt;&lt;span class="p"&gt;),&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;CenterCrop&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;n_px&lt;/span&gt;&lt;span class="p"&gt;),&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;_convert_image_to_rgb&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;ToTensor&lt;/span&gt;&lt;span class="p"&gt;(),&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="n"&gt;Normalize&lt;/span&gt;&lt;span class="p"&gt;((&lt;/span&gt;&lt;span class="mf"&gt;0.48145466&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="mf"&gt;0.4578275&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="mf"&gt;0.40821073&lt;/span&gt;&lt;span class="p"&gt;),&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="mf"&gt;0.26862954&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="mf"&gt;0.26130258&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="mf"&gt;0.27577711&lt;/span&gt;&lt;span class="p"&gt;)),&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;])&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;It&amp;rsquo;s not overly complex, though the preprocessing &lt;code&gt;Normalize&lt;/code&gt; parameters are not entirely clear. It seems to use the same preprocessing parameters as ViT.&lt;/p&gt;
+&lt;p&gt;Then, moving into the model loading phase, we can see that if it&amp;rsquo;s not &lt;a href="https://chenglu.me/blogs/pytorch-jit"&gt;jit loading&lt;/a&gt;, the model will opt for the state_dict mode.&lt;br&gt;
+Through the process of loading the state_dict, we can observe that the &lt;code&gt;build_model&lt;/code&gt; function is used to load the weights and assign them to the existing model structure.&lt;/p&gt;
+&lt;p&gt;The file for this model structure is &lt;a href="https://github.com/openai/CLIP/blob/main/clip/model.py"&gt;model.py&lt;/a&gt;.&lt;br&gt;
+Therefore, the main code for CLIP is located at &lt;a href="https://github.com/openai/CLIP/blob/main/clip/model.py#L243"&gt;model.py#L243&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;The outputs of the &lt;code&gt;image_encoder&lt;/code&gt; and &lt;code&gt;text_encoder&lt;/code&gt; are two distinct feature tensors.&lt;/p&gt;
+&lt;p&gt;Performing a matrix multiplication on these two tensors yields a similarity matrix. The size of this similarity matrix is &lt;code&gt;(batch_size, batch_size)&lt;/code&gt;.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;TIPS: If the batch size is too small, such as 1, the performance of contrastive learning may be significantly diminished.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;These two tensors are computed using symmetric cross-entropy loss to update the network weights.&lt;/p&gt;
+&lt;p&gt;Specifically focused on improving intelligence metrics, without much concern for computational cost. Not pursuing the latest or highest intelligence metrics, but more focused on the computational efficiency of the model.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Trick: Adding a log to the parameters to make weight updates less drastic and reduce computational intensity.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;The &lt;a href="https://github.com/openai/CLIP"&gt;CLIP&lt;/a&gt; code does not provide directly trainable code. In the next article, we&amp;rsquo;ll attempt to read openclip.&lt;/p&gt;</description></item><item><title>Where to Put Your Data Folder</title><link>https://svtter.cn/en/p/where-to-put-your-data-folder/</link><pubDate>Mon, 24 Feb 2025 14:34:56 +0800</pubDate><guid>https://svtter.cn/en/p/where-to-put-your-data-folder/</guid><description>&lt;p&gt;When training models, we should place data and code in the same location as much as possible.&lt;/p&gt;
+&lt;p&gt;Keeping them in the same location helps avoid path-related issues, such as needing to specify absolute paths for the data.&lt;/p&gt;
+&lt;p&gt;For example, if I set the path to &lt;code&gt;./data/&lt;/code&gt;, I only need to place the data in the &lt;code&gt;./data&lt;/code&gt; directory.&lt;/p&gt;
+&lt;p&gt;I can do this by:&lt;/p&gt;
+&lt;div class="codeblock"&gt;
+ &lt;div class="bar"&gt;&lt;span class="dots"&gt;● ● ●&lt;/span&gt;&lt;span&gt;bash&lt;/span&gt;&lt;/div&gt;
+ &lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;ln -s &lt;span class="k"&gt;$(&lt;/span&gt;source-path-of-dataset&lt;span class="k"&gt;)&lt;/span&gt; ./data&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;To link data from other locations.&lt;/p&gt;
+&lt;p&gt;If on the same host, git can automatically synchronize these links.&lt;/p&gt;
+&lt;p&gt;However, if on different hosts, you need to manage them yourself.&lt;/p&gt;</description></item><item><title>Browsing and Storing Image Datasets</title><link>https://svtter.cn/en/p/browsing-and-storing-image-datasets/</link><pubDate>Sun, 12 Jan 2025 18:31:12 +0800</pubDate><guid>https://svtter.cn/en/p/browsing-and-storing-image-datasets/</guid><description>&lt;p&gt;Browsing datasets can be quite troublesome, especially when the dataset is large.&lt;/p&gt;
+&lt;p&gt;npy (numpy array) and h5 files are two common data storage formats.&lt;br&gt;
+The drawback of h5 files is that they are prone to data corruption. I have encountered issues multiple times where h5 files could not be opened.&lt;br&gt;
+npy files have clear advantages in terms of read speed and file transfer. However, they are loaded entirely into memory at once, which can easily cause memory overflow if the server is not powerful enough.&lt;/p&gt;
+&lt;p&gt;Common image datasets typically separate labels and images, such as COCO. This allows you to use a file browser to view images and quickly observe their characteristics. However, in most cases, we don&amp;rsquo;t view images on a local computer but rather work with datasets on a server.&lt;/p&gt;
+&lt;p&gt;In 2024, when working with PyTorch, I find it more convenient to directly plot images using matplotlib. Matplotlib is generally used to display a single image, but using subplots allows you to display multiple images simultaneously. If OpenCV is used, you can overlay some label values onto the images. However, there is a drawback: if you are working on a remote server, transferring generated images can consume significant bandwidth.&lt;br&gt;
+Ultimately, the choice of method depends on your own judgment!&lt;/p&gt;</description></item></channel></rss>
