@@ -1,4 +1,31 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>AI on Svtter's Blog</title><link>https://svtter.cn/categories/ai/</link><description>Recent content in AI on Svtter's Blog</description><generator>Hugo</generator><language>zh-cn</language><lastBuildDate>Mon, 16 Nov 2026 16:30:00 +0800</lastBuildDate><atom:link href="https://svtter.cn/categories/ai/index.xml" rel="self" type="application/rss+xml"/><item><title>omp 的 Web 化现状调查：能否像 Kimi 一样在浏览器里对话？</title><link>https://svtter.cn/p/omp-%E7%9A%84-web-%E5%8C%96%E7%8E%B0%E7%8A%B6%E8%B0%83%E6%9F%A5%E8%83%BD%E5%90%A6%E5%83%8F-kimi-%E4%B8%80%E6%A0%B7%E5%9C%A8%E6%B5%8F%E8%A7%88%E5%99%A8%E9%87%8C%E5%AF%B9%E8%AF%9D/</link><pubDate>Mon, 16 Nov 2026 16:30:00 +0800</pubDate><guid>https://svtter.cn/p/omp-%E7%9A%84-web-%E5%8C%96%E7%8E%B0%E7%8A%B6%E8%B0%83%E6%9F%A5%E8%83%BD%E5%90%A6%E5%83%8F-kimi-%E4%B8%80%E6%A0%B7%E5%9C%A8%E6%B5%8F%E8%A7%88%E5%99%A8%E9%87%8C%E5%AF%B9%E8%AF%9D/</guid><description>&lt;p&gt;Kimi 网页版是托管云产品：打开浏览器直接聊，Agent 跑在官方云端沙箱里写代码、建站、发布，本地零安装。omp 是 local-first CLI——那能否像用 Kimi 一样，纯浏览器与 omp 对话？我查了官方仓库的全部相关 issue/PR、GitHub API 数据和 omp 内置文档，结论如下。&lt;/p&gt;
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>AI on Svtter's Blog</title><link>https://svtter.cn/categories/ai/</link><description>Recent content in AI on Svtter's Blog</description><generator>Hugo</generator><language>zh-cn</language><lastBuildDate>Fri, 27 Nov 2026 16:17:31 +0800</lastBuildDate><atom:link href="https://svtter.cn/categories/ai/index.xml" rel="self" type="application/rss+xml"/><item><title>不应该采用 software factory</title><link>https://svtter.cn/p/%E4%B8%8D%E5%BA%94%E8%AF%A5%E9%87%87%E7%94%A8-software-factory/</link><pubDate>Fri, 27 Nov 2026 16:52:49 +0800</pubDate><guid>https://svtter.cn/p/%E4%B8%8D%E5%BA%94%E8%AF%A5%E9%87%87%E7%94%A8-software-factory/</guid><description>&lt;p&gt;我认为现阶段还不能大量采用 software factory（SF）。尽管我之前发过一个简单版本的 SF（&lt;a href="https://github.com/sun-praise/software-factory"&gt;sun-praise/software-factory&lt;/a&gt;）。我这个版本应该比绝大多数 repo 都要早一点，当时的介绍在&lt;a href="https://svtter.cn/p/software-factory-pr-review-loop/"&gt;这里&lt;/a&gt;。&lt;/p&gt;
+&lt;h2 id="背景"&gt;背景&lt;/h2&gt;
+&lt;p&gt;现在 SF 是一个比较火热的概念。大量工程师关注这个事情。自动化软件生产十分迷人。SF 现在还有比较多的问题，包括已经发现的和那些没被发现的。媒体的习惯是把一个东西描述的很美好，让人心生向往。但在实际操作与工厂运行过程中，那些不被提及的问题才会被暴露出来。&lt;/p&gt;
+&lt;p&gt;典型的问题：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;开发过程中，需求作为输入项，由于自然语言的不确定性，因此这部分仍然需要人的参与，以及怎么引入人类的参与。&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;部分组件性能不达标，导致软件质量下降。典型的就是 code review 部分。大量的工厂 code review 部分缺少实践经验。&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;因此我认为最好的办法就是迁移 &lt;a href="https://docs.pi.dev/latest/sdk"&gt;pi sdk&lt;/a&gt; 的经验。建设 software factory 的时候，采用模块化的方法来做 SF。&lt;/p&gt;
+&lt;h2 id="相关工作"&gt;相关工作&lt;/h2&gt;
+&lt;p&gt;这里有个 software factory 列表，可以参考。&lt;a href="https://github.com/varun1505/awesome-software-factories"&gt;varun1505/awesome-software-factories&lt;/a&gt;。&lt;/p&gt;
+&lt;h2 id="我的看法应该做模块化"&gt;我的看法：应该做模块化&lt;/h2&gt;
+&lt;p&gt;Pi 的成功有目共睹。因此，我认为最好的方法应该是一个可插拔的 software factory。一个框架，而不是一个固定的代码，需要自己配置。哪里不好，就对哪里进行改进。&lt;/p&gt;
+&lt;p&gt;一个可插拔的 software factory，可以自主决定引入的 input 和 output，以及 pipeline。&lt;/p&gt;
+&lt;p&gt;一个 software factory 如果是可插拔的，那么它等同于现在 coding agent 中的 pi；pi 是 sdk，也是独立的 coding agent。&lt;/p&gt;
+&lt;h3 id="典型做法"&gt;典型做法&lt;/h3&gt;
+&lt;p&gt;&lt;a href="https://github.com/gastownhall/gascity"&gt;Gas City&lt;/a&gt;；我之前的文章提到过 &lt;a href="https://github.com/gastownhall/beads"&gt;Beads&lt;/a&gt;。Gas City 是同一个作者。他把自己定位为一个编排平台，而不是 SF 产品。或者说，他把自己定义为 SF SDK。因此在输入侧缺少默认入口。&lt;/p&gt;
+&lt;h2 id="结构"&gt;结构&lt;/h2&gt;
+&lt;p&gt;一个 software factory，必然是有一个 coding agent sdk 作为支撑的。仅仅是 openai/anthropic sdk 是不够的。&lt;/p&gt;
+&lt;p&gt;除此之外，还必须有现在 harness 已有的部分能力，例如 cron/background task 等。&lt;/p&gt;
+&lt;h3 id="对比-personal-agent"&gt;对比 personal agent&lt;/h3&gt;
+&lt;p&gt;personal agent 现在追求的是 single interface，single session。这个和 software factory 本质差异在于 user。personal agent 必然是 personal，一个人处理的信息量是有限的。SF 必然是多个用户，多入口的。&lt;/p&gt;
+&lt;h2 id="结语"&gt;结语&lt;/h2&gt;
+&lt;p&gt;设计可扩展的软件。SF 也是可扩展的软件。&lt;/p&gt;</description></item><item><title>omp 的 Web 化现状调查：能否像 Kimi 一样在浏览器里对话？</title><link>https://svtter.cn/p/omp-%E7%9A%84-web-%E5%8C%96%E7%8E%B0%E7%8A%B6%E8%B0%83%E6%9F%A5%E8%83%BD%E5%90%A6%E5%83%8F-kimi-%E4%B8%80%E6%A0%B7%E5%9C%A8%E6%B5%8F%E8%A7%88%E5%99%A8%E9%87%8C%E5%AF%B9%E8%AF%9D/</link><pubDate>Mon, 16 Nov 2026 16:30:00 +0800</pubDate><guid>https://svtter.cn/p/omp-%E7%9A%84-web-%E5%8C%96%E7%8E%B0%E7%8A%B6%E8%B0%83%E6%9F%A5%E8%83%BD%E5%90%A6%E5%83%8F-kimi-%E4%B8%80%E6%A0%B7%E5%9C%A8%E6%B5%8F%E8%A7%88%E5%99%A8%E9%87%8C%E5%AF%B9%E8%AF%9D/</guid><description>&lt;p&gt;Kimi 网页版是托管云产品：打开浏览器直接聊，Agent 跑在官方云端沙箱里写代码、建站、发布，本地零安装。omp 是 local-first CLI——那能否像用 Kimi 一样，纯浏览器与 omp 对话？我查了官方仓库的全部相关 issue/PR、GitHub API 数据和 omp 内置文档，结论如下。&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;TL;DR&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;官方&lt;strong&gt;没有&lt;/strong&gt; Kimi web 式托管产品——浏览器只能作为本地会话的访客界面（my.omp.sh）。&lt;/li&gt;
@@ -2494,23 +2521,4 @@
 &lt;li&gt;&lt;strong&gt;格式化文本处理&lt;/strong&gt;：相比视觉任务，模型在处理结构化文本时表现更加稳定&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;模型特性&lt;/strong&gt;：每个模型都有其独特的优势和局限性&lt;/li&gt;
 &lt;/ol&gt;
-&lt;p&gt;这些结果提醒我们在选择 AI 模型时需要根据具体任务类型来评估其适用性。&lt;/p&gt;</description></item><item><title>a Little Trick to Collect Chat Records</title><link>https://svtter.cn/p/a-little-trick-to-collect-chat-records/</link><pubDate>Fri, 13 Jun 2025 11:52:27 +0800</pubDate><guid>https://svtter.cn/p/a-little-trick-to-collect-chat-records/</guid><description>&lt;p&gt;我在与 chatgpt 沟通的时候，发现有时候会出现幻觉以及明显变笨。&lt;/p&gt;
-&lt;p&gt;好在 gpt 提供了 canvas 功能。我们可以让 gpt 采集我们之前的问题。&lt;/p&gt;
-&lt;p&gt;只需要这样一句话：&lt;/p&gt;
-&lt;div class="codeblock"&gt;
- &lt;div class="bar"&gt;&lt;span class="dots"&gt;● ● ●&lt;/span&gt;&lt;span&gt;txt&lt;/span&gt;&lt;/div&gt;
- &lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
-&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
-&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
-&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
-&lt;td class="lntd"&gt;
-&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-txt" data-lang="txt"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;帮我把我提出的问题整理到 canvas 上面。去掉答案，只保留问题&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
-&lt;/div&gt;
-&lt;/div&gt;
-&lt;/div&gt;
-&lt;p&gt;如此一来，我们就能得到一个我们的对话内容。&lt;/p&gt;
-&lt;h2 id="others"&gt;others&lt;/h2&gt;
-&lt;ul&gt;
-&lt;li&gt;仔细想来，现在 gpt 的使用方法，就像是之前的编程技巧一样。如果找到了一个好的使用场景和方法，对产出的提升帮助巨大。&lt;/li&gt;
-&lt;li&gt;gpt 打破不了信息壁垒，但是可以协助我们从逻辑上推理出一些表象之后的本质。&lt;/li&gt;
-&lt;/ul&gt;</description></item></channel></rss>
+&lt;p&gt;这些结果提醒我们在选择 AI 模型时需要根据具体任务类型来评估其适用性。&lt;/p&gt;</description></item></channel></rss>
